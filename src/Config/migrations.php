@@ -49,4 +49,10 @@ return [
      * - Y_m_d_His_
      */
     'timestampFormat' => 'Y-m-d-His_',
+
+    /**
+     * Groupe de connexion utilisé par défaut pour les commandes de migration.
+     * La connexion principale est utilisée si cette valeur n'est pas personnalisée.
+     */
+    'connection' => config('database.connection', 'default'),
 ];

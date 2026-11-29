@@ -56,7 +56,7 @@ class Rollback extends DatabaseCommand
 
         $this->eol()->info('Recherche des migrations à annuler...');
 
-        $group     = $this->option('group', config('database.connection', 'default'));
+        $group     = $this->option('group', $this->migrationConnection());
         $namespace = $this->option('namespace');
         $batch     = $this->option('all') ? 0 : $this->option('batch', 1);
 
@@ -114,7 +114,7 @@ class Rollback extends DatabaseCommand
             $this->newLine()->success("{$rolledBack} migration(s) annulée(s) avec succès.");
 
             if ($this->option('show-stats')) {
-                $this->displayStats($runner, $rolledBack, $errorCount, $batch);
+                $this->displayStats($runner, $rolledBack, $errorCount, $batch, $group);
             }
         }
 
@@ -138,14 +138,14 @@ class Rollback extends DatabaseCommand
     /**
      * Affiche les statistiques
      */
-    private function displayStats(Runner $runner, int $rolledBack, int $errorCount, int $targetBatch): void
+    private function displayStats(Runner $runner, int $rolledBack, int $errorCount, int $targetBatch, string $group): void
     {
         $options = ['sep' => '-', 'second' => ['fg' => Color::GREEN]];
         $data    = [
             'Migrations annulées' => $rolledBack,
             'Migrations échouées' => $errorCount,
             'Lot cible'           => $targetBatch,
-            'Groupe de connexion' => $this->option('group', 'default'),
+            'Groupe de connexion' => $group,
         ];
 
         $this->eol()->border(char: '*');

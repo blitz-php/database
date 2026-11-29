@@ -46,6 +46,14 @@ abstract class DatabaseCommand extends Command
     }
 
     /**
+     * Récupère le groupe de connexion par défaut des commandes de migration.
+     */
+    protected function migrationConnection(): string
+    {
+        return config('migrations.connection', config('database.connection', 'default'));
+    }
+
+    /**
      * Recupere les informations a utiliser pour la connexion a la base de données
      *
      * @return array [group, configuration]
