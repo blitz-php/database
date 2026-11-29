@@ -57,7 +57,7 @@ class Migrate extends DatabaseCommand
 
         $this->eol()->info('Recherche des migrations en attente...');
 
-        $group     = $this->option('group', config('database.connection', 'default'));
+        $group     = $this->option('group', $this->migrationConnection());
         $namespace = $this->option('namespace', APP_NAMESPACE);
         $all       = $this->option('all') === true;
         $pretend   = $this->option('pretend') === true;
@@ -119,7 +119,7 @@ class Migrate extends DatabaseCommand
             $this->newLine()->success("{$executed} migration(s) exécutée(s) avec succès.");
 
             if ($this->option('show-stats')) {
-                $this->displayStats($runner, $executed, $errorCount);
+                $this->displayStats($runner, $executed, $errorCount, $group);
             }
         }
 
@@ -159,7 +159,7 @@ class Migrate extends DatabaseCommand
     /**
      * Affiche les statistiques d'exécution
      */
-    private function displayStats(Runner $runner, int $executed, int $errorCount): void
+    private function displayStats(Runner $runner, int $executed, int $errorCount, string $group): void
     {
         $batches = $runner->getLastBatch();
         $history = $runner->getHistory();
@@ -171,7 +171,7 @@ class Migrate extends DatabaseCommand
             'Migrations échouées'      => $errorCount,
             'Migrations ignorées'      => $total - $executed - $errorCount,
             'Dernier lot'              => $batches,
-            'Groupe de connexion'      => $this->option('group', 'default'),
+            'Groupe de connexion'      => $group,
             'Namespace'                => $this->option('all') ? 'Tous' : $this->option('namespace', APP_NAMESPACE),
             // 'Durée totale d\'éxécution' => $duration . ' ms',
         ];

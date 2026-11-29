@@ -54,7 +54,7 @@ class Refresh extends DatabaseCommand
 
         $seed    = $this->option('seed') === true;
         $options = [
-            '--group'     => $group = $this->option('group', config('database.connection', 'default')),
+            '--group'     => $group = $this->option('group', $this->migrationConnection()),
             '--all'       => $this->option('all')   === true,
             '--force'     => $this->option('force') === true,
             '--namespace' => $this->option('namespace'),
