@@ -229,6 +229,14 @@ class JoinClause
             }
         }
 
+        if (isset($condition['value'])) {
+            $this->bindings[] = $condition['value'];
+        } elseif (isset($condition['values'])) {
+            array_push($this->bindings, ...$condition['values']);
+        } elseif (isset($condition['join'])) {
+            array_push($this->bindings, ...$condition['join']->getBindings());
+        }
+
         $this->conditions[] = $condition;
 
         return $this;
