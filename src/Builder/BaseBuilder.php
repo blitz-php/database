@@ -1191,11 +1191,11 @@ class BaseBuilder implements BuilderInterface
     public function getBindings(): array
     {
         $types = match ($this->crud) {
-            'select' => ['where', 'having', 'order', 'union'],
+            'select' => ['join', 'where', 'having', 'order', 'union'],
             'insert', 'replace' => ['values'],
             'upsert'   => ['values', 'uniqueBy'], // Si on a des bindings pour les conflits
             'update'   => ['values', 'where', 'join'],
-            'delete'   => ['where', 'join'],
+            'delete'   => ['join', 'where'],
             'truncate' => null, // Pas de bindings pour TRUNCATE
             default    => [], // Fallback à tous
         };

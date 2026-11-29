@@ -313,7 +313,7 @@ trait DataMethods
     public function joinRaw(string $table, string $on, array $bindings = [], string $type = 'INNER'): self
     {
         $this->joins[] = $type . ' JOIN ' . $table . ' ON ' . $on;
-        $this->bindings->addMany($bindings);
+        $this->bindings->addMany($bindings, 'join');
 
         return $this->asCrud('select');
     }

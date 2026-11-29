@@ -1016,7 +1016,7 @@ trait CoreMethods
             $join->on($first, '=', $operator);
         }
 
-        $this->joins[] = $join;
+        $this->addJoinClause($join);
 
         return $this->asCrud('select');
     }
@@ -1115,7 +1115,7 @@ trait CoreMethods
         $join = new JoinClause($this->db, $type, $subquery);
         $callback($join);
 
-        $this->joins[] = $join;
+        $this->addJoinClause($join);
 
         return $this->asCrud('select');
     }
@@ -1136,7 +1136,7 @@ trait CoreMethods
         $join = new JoinClause($this->db, $type, $this->db->makeTableName($table));
         $join->on($first, $operator, $second);
 
-        $this->joins[] = $join;
+        $this->addJoinClause($join);
 
         return $this->asCrud('select');
     }
@@ -1152,9 +1152,18 @@ trait CoreMethods
         $join = new JoinClause($this->db, $type, $subquery);
         $callback($join);
 
-        $this->joins[] = $join;
+        $this->addJoinClause($join);
 
         return $this->asCrud('select');
+    }
+
+    /**
+     * Ajoute une jointure et ses bindings dans l'ordre de compilation.
+     */
+    protected function addJoinClause(JoinClause $join): void
+    {
+        $this->joins[] = $join;
+        $this->bindings->addMany($join->getBindings(), 'join');
     }
 
     /*
@@ -1619,7 +1628,7 @@ trait CoreMethods
             }
         }
 
-        $this->joins[] = $join;
+        $this->addJoinClause($join);
 
         return $this;
     }
