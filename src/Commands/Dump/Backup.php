@@ -12,7 +12,6 @@
 namespace BlitzPHP\Database\Commands\Dump;
 
 use Ahc\Cli\Output\Color;
-use BlitzPHP\Core\Application;
 use BlitzPHP\Database\Commands\DatabaseCommand;
 use BlitzPHP\Database\Config\Services;
 use BlitzPHP\Utilities\String\Text;
@@ -53,13 +52,13 @@ class Backup extends DatabaseCommand
         '--include-tables'        => 'Tables à inclure lors du backup (Séparées par des virgules). Si absent, toutes les tables seront incluses',
         '--exclude-tables'        => 'Tables à exclure lors du backup (Séparées par des virgules). Si absent, aucune table ne sera exclue',
         '--include-views'         => 'Vues à inclure lors du backup (Séparées par des virgules). Si absent, toutes les vues seront incluses',
-        '--if-not-exists'         => 'Spécifie si on doit créér une nouvelle table uniquement si aucune table du même nom n\'existe déjà. Aucun message d\'erreur n\'est généré si la table existe déjà',
+        '--if-not-exists'         => 'Spécifie si on doit créer une nouvelle table uniquement si aucune table du même nom n\'existe déjà. Aucun message d\'erreur n\'est généré si la table existe déjà',
         '--reset-auto-increment'  => 'Spécifie si on doit supprimer l\'option AUTO_INCREMENT de la définition de la base de données',
         '--add-drop-database'     => 'Spécifie si on doit ajouter une instruction DROP DATABASE avant chaque instruction CREATE DATABASE.',
         '--add-drop-table'        => 'Spécifie si on doit ajouter une instruction DROP TABLE avant chaque instruction CREATE TABLE.',
         '--add-drop-trigger'      => 'Spécifie si on doit ajouter une instruction DROP TRIGGER avant chaque instruction CREATE TRIGGER.',
         '--add-locks'             => 'Spécifie si on doit entourer chaque vidage de table d\'instructions LOCK TABLES et UNLOCK TABLES.',
-        '--complete-insert'       => 'Spécifie si on doir utiliser des instructions INSERT complètes qui incluent les noms des colonnes.',
+        '--complete-insert'       => 'Spécifie si on doit utiliser des instructions INSERT complètes qui incluent les noms des colonnes.',
         '--databases'             => 'Spécifie si on doit vider plusieurs bases de données.',
         '--disable-keys'          => 'Spécifie si on doit désactiver la vérification des clés lors des insertions des données',
         '--extended-insert'       => 'Spécifie si on rédige les instructions INSERT en utilisant une syntaxe à plusieurs lignes qui inclut plusieurs listes VALUES.',
@@ -83,7 +82,8 @@ class Backup extends DatabaseCommand
         $config['message'] = $this->buildBackupMessage($config);
 
         try {
-            $exporter = Services::dbExporter(config: $config);
+            $db       = Services::database($config['group'] ?? null, false);
+            $exporter = Services::dbExporter($db, $config, false);
         } catch (DumperException $e) {
             $this->fail($e->getMessage());
 
@@ -133,7 +133,8 @@ class Backup extends DatabaseCommand
 
     private function buildBackupMessage(array $config): string
     {
-        $message = '-- Base de donnée exportée par BlitzPHP. Version: ' . Application::VERSION . PHP_EOL .
+        $version = defined('BLITZ_CORE_VERSION') ? BLITZ_CORE_VERSION : '1.x';
+        $message = '-- Base de données exportée par BlitzPHP. Version: ' . $version . PHP_EOL .
                 '-- https://github.com/blitz-php/framework' . PHP_EOL .
                 '-- ' . PHP_EOL .
                 '-- Application: ' . config('app.name') . PHP_EOL;
@@ -159,7 +160,7 @@ class Backup extends DatabaseCommand
 
                 if (in_array($key, ['include_tables', 'exclude_tables', 'include_views'], true)) {
                     $val = array_map('trim', explode(',', $val));
-                } elseif (! in_array($key, ['default_character_set', 'compress'], true)) {
+                } elseif (! in_array($key, ['default_character_set', 'compress', 'path', 'group'], true)) {
                     $val = $val === 'true' || $val === '1' || $val === true;
                 }
 

@@ -78,7 +78,7 @@ return [
     'no_data' => [],
 
     /**
-     * Spécifie si on doit créér une nouvelle table uniquement si aucune table du même nom n'existe déjà.
+     * Spécifie si on doit créer une nouvelle table uniquement si aucune table du même nom n'existe déjà.
      * Aucun message d'erreur n'est généré si la table existe déjà.
      *
      * @see https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html#option_mysqldump_if-not-exists
@@ -149,7 +149,7 @@ return [
     'extended_insert' => true,
 
     /**
-     * Spécifie si on inclut les événements du planificateur d\'événements pour les bases de données vidées dans la sortie.
+     * Spécifie si on inclut les événements du planificateur d'événements pour les bases de données vidées dans la sortie.
      *
      * @see https://dev.mysql.com/doc/refman/8.4/en/mysqldump.html#option_mysqldump_events
      */
@@ -247,7 +247,7 @@ return [
     // ----------------------------------------------------------------
 
     /**
-     * Callback de transformation les valeurs lors de l'exportation.
+     * Callback de transformation des valeurs lors de l'exportation.
      * Un exemple de cas d'utilisation pour cela est la suppression de données sensibles du dump de base de données.
      */
     'rowTransformer' => static fn (string $table, array $row): array => $row,
@@ -261,17 +261,17 @@ return [
     },
 
     /**
-     * Callback qui sera utilisé pour signaler l'état d'avancement du la restauration de la base de données.
+     * Callback qui sera utilisé pour signaler l'état d'avancement de la restauration de la base de données.
      *
-     * Utilisé lors de la restaration
+     * Utilisé lors de la restauration
      */
     'onTableCreate' => static function (string $table) {
     },
 
     /**
-     * Callback qui sera utilisé pour signaler l'état d'avancement du la restauration de la base de données.
+     * Callback qui sera utilisé pour signaler l'état d'avancement de la restauration de la base de données.
      *
-     * Utilisé lors de la restaration
+     * Utilisé lors de la restauration
      */
     'onTableInsert' => static function (string $table, int $rowCount) {
     },

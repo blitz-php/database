@@ -98,7 +98,7 @@ class BindingCollection
     /**
      * (Re)Définit un ensemble de bindings pour un contexte
      *
-     * Cet méthode écrase les bindings existants pour le contexte donné
+     * Cette méthode écrase les bindings existants pour le contexte donné
      */
     public function set(array $values, string $context = 'where'): static
     {
