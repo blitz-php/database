@@ -22,7 +22,7 @@ use InvalidArgumentException;
 use Symfony\Component\Finder\SplFileInfo;
 
 /**
- * Importe une sauvegarde votre base de données.
+ * Importe une sauvegarde de votre base de données.
  */
 class Restore extends DatabaseCommand
 {
@@ -34,7 +34,7 @@ class Restore extends DatabaseCommand
     /**
      * {@inheritDoc}
      */
-    protected string $description = 'Restore votre base de données à partir d\'un fichier de sauvegarde';
+    protected string $description = 'Restaure votre base de données à partir d\'un fichier de sauvegarde';
 
     /**
      * {@inheritDoc}
@@ -60,7 +60,8 @@ class Restore extends DatabaseCommand
         $config = $this->getConfig($this->parameters());
 
         try {
-            $importer = Services::dbImporter();
+            $db       = Services::database($config['group'] ?? null, false);
+            $importer = Services::dbImporter($db, $config, false);
         } catch (DumperException $e) {
             $this->fail($e->getMessage());
 
@@ -103,11 +104,11 @@ class Restore extends DatabaseCommand
                 $this->justify($this->color->warn(++$i) . ' ' . $f['version'], $this->color->info($f['updated_at']));
             }
 
-            $version = $this->eol()->prompt('Veuillez entrer le numero de la version de votre base de donnee', 1, static function ($value) use ($i) {
+            $version = $this->eol()->prompt('Veuillez entrer le numéro de la version de votre base de données', 1, static function ($value) use ($i) {
                 if (! is_numeric($value) || $value < 1 || $value > $i) {
                     $indication = $i > 1 ? ' (entre 1 et ' . $i . ')' : '';
 
-                    throw new InvalidArgumentException('Veuillez entrer un numero de la version valide' . $indication);
+                    throw new InvalidArgumentException('Veuillez entrer un numéro de version valide' . $indication);
                 }
 
                 return $value - 1;

@@ -1125,7 +1125,7 @@ trait CoreMethods
      */
     public function joinComplex(string $table, Closure $callback, string $type = 'INNER'): static
     {
-        return $this->join($table, $callback, $type);
+        return $this->join($table, $callback, null, null, $type);
     }
 
     /**

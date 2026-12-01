@@ -20,6 +20,7 @@ use BlitzPHP\Database\DatabaseManager;
 use Dimtrovich\DbDumper\Exporter;
 use Dimtrovich\DbDumper\Importer;
 use InvalidArgumentException;
+use PDO;
 
 /**
  * Services de base de données
@@ -92,19 +93,15 @@ class Services extends BaseServices
             return static::sharedInstance('dbExporter', $db, $config);
         }
 
-        $db ??= static::database();
+        // Utiliser une connexion non partagée par défaut pour ne pas altérer les attributs PDO globaux (FETCH_MODE, MYSQL_ATTR_USE_BUFFERED_QUERY)
+        $db ??= static::database(shared: false);
         $config = $config ?: (array) config('dump', []);
 
         // Initialiser la connexion si nécessaire
         $db->initialize();
+        $db->getConnection()->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-        $exporter = new Exporter($db->getDatabase(), $db->getConnection(), $config);
-
-        if ($shared) {
-            static::$instances[Exporter::class] = $exporter;
-        }
-
-        return $exporter;
+        return new Exporter($db->getDatabase(), $db->getConnection(), $config);
     }
 
     /**
@@ -116,18 +113,14 @@ class Services extends BaseServices
             return static::sharedInstance('dbImporter', $db, $config);
         }
 
-        $db ??= static::database();
+        // Utiliser une connexion non partagée par défaut pour ne pas altérer les attributs PDO globaux
+        $db ??= static::database(shared: false);
         $config = $config ?: (array) config('dump', []);
 
         // Initialiser la connexion si nécessaire
         $db->initialize();
+        $db->getConnection()->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-        $importer = new Importer($db->getDatabase(), $db->getConnection(), $config);
-
-        if ($shared) {
-            static::$instances[Importer::class] = $importer;
-        }
-
-        return $importer;
+        return new Importer($db->getDatabase(), $db->getConnection(), $config);
     }
 }
