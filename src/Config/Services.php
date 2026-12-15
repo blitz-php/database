@@ -123,4 +123,20 @@ class Services extends BaseServices
 
         return new Importer($db->getDatabase(), $db->getConnection(), $config);
     }
+
+    /**
+     * Rétablit les connexions à la base de données au début d'une requête en mode worker.
+     */
+    public static function reconnectForWorkerMode(): void
+    {
+        static::$manager?->reconnectForWorkerMode();
+    }
+
+    /**
+     * Nettoie les connexions et transactions non validées en fin de requête en mode worker.
+     */
+    public static function cleanupForWorkerMode(): void
+    {
+        static::$manager?->cleanupForWorkerMode();
+    }
 }

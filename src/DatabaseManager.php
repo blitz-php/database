@@ -18,6 +18,7 @@ use BlitzPHP\Database\Builder\BaseBuilder;
 use BlitzPHP\Database\Creator\BaseCreator;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Gestionnaire de bases de données
@@ -229,6 +230,80 @@ class DatabaseManager implements ConnectionResolverInterface
             $connection->close();
         }
         $this->connections = [];
+    }
+
+    /**
+     * Vérifie et rétablit les connexions à la base de données au début d'une requête en mode worker.
+     */
+    public function reconnectForWorkerMode(): void
+    {
+        foreach ($this->connections as $connection) {
+            if (method_exists($connection, 'ping') && ! $connection->ping()) {
+                $connection->reconnect();
+            }
+
+            if (method_exists($connection, 'resetTransStatus')) {
+                $connection->resetTransStatus();
+            }
+        }
+    }
+
+    /**
+     * Nettoie les connexions en fin de requête en mode worker (annule toute transaction non validée).
+     */
+    public function cleanupForWorkerMode(): void
+    {
+        foreach ($this->connections as $group => $connection) {
+            $rollbackFailed = false;
+
+            if (method_exists($connection, 'transactionLevel') && $connection->transactionLevel() > 0) {
+                $this->logger?->error(sprintf(
+                    "Transaction non validée détectée sur le groupe de base de données '%s'. Les transactions doivent être terminées avant la fin de la requête.",
+                    $group,
+                ));
+
+                while ($connection->transactionLevel() > 0) {
+                    $transDepth = $connection->transactionLevel();
+
+                    try {
+                        $rolledBack = $connection->rollback();
+                    } catch (Throwable $e) {
+                        if ($connection->transactionLevel() < $transDepth) {
+                            $this->logger?->critical($e->getMessage());
+
+                            continue;
+                        }
+
+                        $this->logger?->error(sprintf(
+                            "Base de données : impossible d'annuler une transaction non validée sur le groupe '%s'. Nettoyage interrompu : %s",
+                            $group,
+                            $e->getMessage(),
+                        ));
+                        $rollbackFailed = true;
+
+                        break;
+                    }
+
+                    if (! $rolledBack || $connection->transactionLevel() >= $transDepth) {
+                        $this->logger?->error(sprintf(
+                            "Base de données : impossible d'annuler une transaction non validée sur le groupe '%s'. Nettoyage interrompu.",
+                            $group,
+                        ));
+                        $rollbackFailed = true;
+
+                        break;
+                    }
+                }
+            }
+
+            if ($rollbackFailed) {
+                $connection->close();
+            }
+
+            if (method_exists($connection, 'resetTransStatus')) {
+                $connection->resetTransStatus();
+            }
+        }
     }
 
     /**
