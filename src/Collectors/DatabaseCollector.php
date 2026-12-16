@@ -16,7 +16,7 @@ use BlitzPHP\Database\Connection\BaseConnection;
 use BlitzPHP\Database\ConnectionResolver;
 use BlitzPHP\Database\Result\BaseResult;
 use BlitzPHP\Debug\Toolbar\Collectors\BaseCollector;
-use BlitzPHP\Utilities\Date;
+use BlitzPHP\Utilities\DateTime\Date;
 use BlitzPHP\Utilities\String\Text;
 
 /**
@@ -60,6 +60,8 @@ class DatabaseCollector extends BaseCollector
 
     /**
      * Les instances de requête qui ont été collectées via l'événement DBQuery.
+     *
+     * @var list<array{query: Query, string: string, duplicate: bool, trace: list<array<string, mixed>>}>
      */
     protected static array $queries = [];
 
@@ -73,15 +75,19 @@ class DatabaseCollector extends BaseCollector
 
     /**
      * La méthode statique utilisée lors des événements pour collecter des données.
+     * 
+     * @internal
      */
-    public static function collect(EventInterface $event)
+    public static function collect(EventInterface $event): void
     {
         /**
          * @var BaseResult
          */
         $result = $event->getTarget();
 
-        if (count(static::$queries) < config('toolbar.max_queries', 100)) {
+        $max = (0 === $config = config('toolbar.max_queries', 0)) ? 100 : $config;
+
+        if (count(static::$queries) < $max) {
             $query = (object) $result->details();
 
             $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS);
@@ -103,6 +109,14 @@ class DatabaseCollector extends BaseCollector
 
     /**
      * {@inheritDoc}
+     *
+     * @return list<array{
+     *   name: string,
+     *   component: string,
+     *   start: float|string|null,
+     *   duration: string,
+     *   query?: string,
+     * }>
      */
     protected function formatTimelineData(): array
     {
@@ -132,6 +146,16 @@ class DatabaseCollector extends BaseCollector
 
     /**
      * {@inheritDoc}
+     *
+     * @return array{queries: list<array{
+     *   hover: string,
+     *   class: string,
+     *   duration: string,
+     *   sql: string,
+     *   trace: list<array<string, mixed>>,
+     *   trace-file: string,
+     *   qid: string
+     * }>}
      */
     public function display(): array
     {

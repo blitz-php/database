@@ -260,7 +260,36 @@ abstract class BaseConnection implements ConnectionInterface
     public function reconnect(): void
     {
         $this->close();
+        $this->transDepth  = 0;
+        $this->transStatus = true;
+        $this->savepoints  = [];
         $this->initialize();
+    }
+
+    /**
+     * Vérifie si la connexion PDO sous-jacente est toujours active.
+     */
+    public function ping(): bool
+    {
+        if ($this->pdo === null) {
+            return false;
+        }
+
+        try {
+            $this->pdo->query('SELECT 1');
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Réinitialise le drapeau d'état de transaction.
+     */
+    public function resetTransStatus(): void
+    {
+        $this->transStatus = true;
     }
 
     /**

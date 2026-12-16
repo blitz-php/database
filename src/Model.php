@@ -244,7 +244,7 @@ abstract class Model implements RepositoryInterface
             $this->builders[$key] = $this->db->newQuery();
         }
 
-        $this->currentBuilder = $this->builders[$key]->table($table);
+        $this->currentBuilder = $this->builders[$key]->table($table . (empty($alias) ? '' : ' as ' . $alias));
         $this->currentAlias   = $key;
 
         return $this;
@@ -319,7 +319,7 @@ abstract class Model implements RepositoryInterface
 
         if ($id !== null && $id !== 0 && $id !== '0') {
             $builder->whereIn($this->primaryKey, (array) $id)
-                ->when($singleton, static fn ($b) => $b->limit(1));
+                ->when($singleton, static fn($b) => $b->limit(1));
         }
 
         $results = $builder->collect($this->tempReturnType);
@@ -963,7 +963,7 @@ abstract class Model implements RepositoryInterface
         }
 
         try {
-             return isset($this->builder()->{$name});
+            return isset($this->builder()->{$name});
         } catch (DatabaseException) {
             $this->currentBuilder = null; // Réinitialiser le builder actuel en cas d'erreur
             $this->currentAlias   = null;
@@ -976,9 +976,9 @@ abstract class Model implements RepositoryInterface
      */
     public function __call(string $name, array $arguments)
     {
-		// Méthodes du Query Builder
-		try {
-			$result = $this->builder()->{$name}(...$arguments);
+        // Méthodes du Query Builder
+        try {
+            $result = $this->builder()->{$name}(...$arguments);
 
             // Si le résultat est une instance du builder, retourner $this pour la fluidité
             if ($result instanceof BaseBuilder) {
@@ -986,13 +986,13 @@ abstract class Model implements RepositoryInterface
             }
 
             return $result;
-		} catch (BadMethodCallException) {
-			// Méthodes de la connexion
-			try {
-				return $this->db->{$name}(...$arguments);
-			} catch (BadMethodCallException) {
-				throw new BadMethodCallException("Method {$name} not found in " . static::class);
-			}
-		}
+        } catch (BadMethodCallException) {
+            // Méthodes de la connexion
+            try {
+                return $this->db->{$name}(...$arguments);
+            } catch (BadMethodCallException) {
+                throw new BadMethodCallException("Method {$name} not found in " . static::class);
+            }
+        }
     }
 }
