@@ -24,7 +24,7 @@
         "blitz-php/coding-standard": "^1.6",
         "blitz-php/framework": "^1.0",
         "fakerphp/faker": "^1.24",
-        "kahlan/kahlan": "^6.1.0",
+        "blitz-php/spec": "^1.0",
         "phpstan/phpstan": "^2.1.36"
     },
     "autoload": {
@@ -42,10 +42,10 @@
     },
     "scripts": {
         "analyze": "phpstan analyse",
-        "test": "kahlan",
+        "test": "spec",
         "test:cov": [
 			"Composer\\Config::disableProcessTimeout",
-			"kahlan --coverage=4 --reporter=verbose --clover=scrutinizer.xml"
+			"spec --coverage=4 --reporter=verbose --clover=scrutinizer.xml"
 		],
         "cs": [
             "Composer\\Config::disableProcessTimeout",

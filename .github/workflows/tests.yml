@@ -50,7 +50,7 @@ jobs:
 
           - run: composer update --no-progress ${{ matrix.composer-flags }}
 
-          - run: "vendor/bin/kahlan --clover=clover.xml"
+          - run: "vendor/bin/spec --clover=clover.xml"
 
           - run: php vendor/bin/ocular code-coverage:upload --format=php-clover clover.xml
             if: ${{ matrix.coverage }}
